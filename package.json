@@ -11,6 +11,7 @@
     "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/anybody": "^6.0.2",
     "@fontsource-variable/archivo": "^6.0.2",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",

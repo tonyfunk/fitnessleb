@@ -6,7 +6,7 @@ export interface Series { name: string; color: 'accent' | 'ink'; values: number[
 const W = 358
 const H = 210
 const PAD = { l: 36, r: 46, t: 14, b: 24 }
-const COLOR = { accent: 'var(--accent)', ink: 'var(--ink)' }
+const COLOR = { accent: 'var(--chart)', ink: 'var(--ink)' }
 
 /** Graduations rondes couvrant les données */
 export function ticks(min: number, max: number): number[] {
@@ -93,7 +93,7 @@ export function WeekBars({ data }: { data: { monday: string; count: number; labe
         const top = y(d.count)
         return (
           <g key={d.monday}>
-            {d.count > 0 && <path d={`M${cx - 9} ${h}V${top + 4}q0-4 4-4h10q4 0 4 4V${h}z`} fill="var(--accent)" />}
+            {d.count > 0 && <path d={`M${cx - 9} ${h}V${top + 4}q0-4 4-4h10q4 0 4 4V${h}z`} fill="var(--chart)" />}
             {d.count > 0 && <text x={cx} y={top - 5} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ink)">{d.count}</text>}
             {(i % 3 === 2 || data.length < 5) && <text x={i === data.length - 1 ? W : cx} y={h + 17} textAnchor={i === data.length - 1 ? 'end' : 'middle'} fontSize="12" fill="var(--ink-2)">{d.label}</text>}
           </g>

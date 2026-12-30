@@ -76,3 +76,14 @@ export async function askPersistence(): Promise<boolean | null> {
   if (!navigator.storage?.persist) return null
   try { return (await navigator.storage.persisted()) || (await navigator.storage.persist()) } catch { return null }
 }
+
+/** Accorde la barre d'état du téléphone au haut de l'écran affiché. */
+export function useStatusBar(color: '--brand' | '--surface' | '--soft', active = true) {
+  useEffect(() => {
+    if (!active) return
+    const paint = (name: string) => document.querySelector('meta[name=theme-color]')
+      ?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue(name).trim())
+    paint(color)
+    return () => paint('--bg')
+  }, [color, active])
+}

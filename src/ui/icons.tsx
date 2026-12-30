@@ -15,6 +15,8 @@ const paths = {
   erase: 'M9 6h11v12H9l-6-6zM12 9.500l5 5m0-5-5 5',
   skip: 'm6 5 8 7-8 7M18 5v14',
   swap: 'M4 8h14l-3-3m5 11H6l3 3',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
   note: 'M5 4h14v12l-4 4H5zM8.5 9h7M8.5 13h4',
   alert: 'M12 4 2.5 20h19zM12 10v4.500m0 2.500v.1',
 } as const

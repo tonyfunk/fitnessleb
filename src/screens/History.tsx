@@ -80,7 +80,7 @@ export function SessionDetail({ id }: { id: number }) {
         </div>
         {session.exercises.map((e) => {
           const ex = exercises.get(e.exerciseId)
-          return ex && <ExerciseCard key={e.id} log={e} exercise={ex} exercises={exercises} week={session.week} live={false} open={open === e.id} onToggleOpen={() => setOpen(open === e.id ? null : e.id!)} />
+          return ex && <ExerciseCard key={e.id} log={e} exercise={ex} exercises={exercises} week={session.week} open={open === e.id} onToggleOpen={() => setOpen(open === e.id ? null : e.id!)} />
         })}
         <CheckRow checked={session.warmupDone} onChange={(v) => updateSession(id, { warmupDone: v })} title="Échauffement" text="Vélo ou rameur et séries légères" />
         <CheckRow checked={session.cardioDone} onChange={(v) => updateSession(id, { cardioDone: v })} title="Cardio final" text="Marche inclinée ou vélo" />

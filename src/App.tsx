@@ -39,7 +39,7 @@ const TABS: { path: string; label: string; icon: IconName }[] = [
 function Main({ page }: { page: string }) {
   return (
     <>
-      <main className="pt-[env(safe-area-inset-top)] pb-[calc(88px+env(safe-area-inset-bottom))]">
+      <main className={`${page ? 'pt-[env(safe-area-inset-top)]' : ''} pb-[calc(88px+env(safe-area-inset-bottom))]`}>
         <UpdateBar />
         {page === 'progres' ? <Progress /> : page === 'historique' ? <History /> : page === 'quotidien' ? <DailyLog /> : <Today />}
       </main>
@@ -49,8 +49,8 @@ function Main({ page }: { page: string }) {
             const on = t.path === (page ?? '')
             return (
               <button key={t.path} aria-current={on ? 'page' : undefined} onClick={() => go(`/${t.path}`)}
-                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${on ? 'text-accent' : 'text-ink-2'}`}>
-                <Icon name={t.icon} />{t.label}
+                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${on ? 'text-ink' : 'text-ink-2'}`}>
+                <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${on ? 'bg-brand text-on-brand' : ''}`}><Icon name={t.icon} /></span>{t.label}
               </button>
             )
           })}
@@ -66,8 +66,11 @@ function Theme() {
     if (!theme) return
     document.documentElement.dataset.theme = theme
     try { localStorage.setItem('theme', theme) } catch { /* facultatif */ }
-    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg')
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', bg.trim())
+    // Le thème se change dans les réglages ; les autres écrans fixent eux-mêmes la barre d'état.
+    if (location.hash === '#/reglages') {
+      const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg')
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', bg.trim())
+    }
   }, [theme])
   return null
 }

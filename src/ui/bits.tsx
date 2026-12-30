@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon } from './icons'
 
-export function CheckRow({ checked, onChange, title, text }: { checked: boolean; onChange: (v: boolean) => void; title: string; text: string }) {
+export function CheckRow({ checked, onChange, title, text, plain }: { plain?: boolean; checked: boolean; onChange: (v: boolean) => void; title: string; text: string }) {
   return (
     <button role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)}
-      className="card flex w-full items-center gap-3 py-3 text-left">
+      className={`flex w-full items-center gap-3 py-3 text-left ${plain ? '' : 'card'}`}>
       <span className="flex-1">
         <span className="block font-semibold">{title}</span>
         <span className="block text-sm text-ink-2">{text}</span>
       </span>
-      <span className={`flex size-12 items-center justify-center rounded-xl border-2 ${checked ? 'border-accent bg-accent text-on-accent' : 'border-line text-transparent'}`}>
+      <span className={`flex size-12 items-center justify-center rounded-2xl border-2 ${checked ? 'border-accent bg-accent text-on-accent' : 'border-line text-line'}`}>
         <Icon name="check" size={26} width={3} />
       </span>
     </button>
@@ -32,7 +32,7 @@ export function Header({ title, onBack, right }: { title: ReactNode; onBack?: ()
   return (
     <header className="flex min-h-14 items-center gap-1 px-1">
       {onBack && <button className="btn -ml-2 w-12 px-0" onClick={onBack} aria-label="Retour"><Icon name="back" /></button>}
-      <h1 className="wide flex-1 text-2xl">{title}</h1>
+      <h1 className="wide flex-1 text-[26px] leading-tight">{title}</h1>
       {right}
     </header>
   )
@@ -46,3 +46,6 @@ export function Stat({ label, value, unit }: { label: string; value: string; uni
     </div>
   )
 }
+
+/** Charge en hausse ou record : surligné, jamais en couleur sur blanc. */
+export const Up = ({ children }: { children: ReactNode }) => <b className="up"><Icon name="up" size={15} width={3.4} />{children}</b>

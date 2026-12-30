@@ -1,4 +1,4 @@
-# Carnet de muscu
+# Antraîne
 
 Web app personnelle de suivi de musculation : programme de 12 semaines, 100 % hors ligne, sans compte ni serveur. Les données restent dans le navigateur du téléphone (IndexedDB).
 
@@ -49,10 +49,13 @@ Réglages, « Exporter tout (JSON) ». Sur iPhone, choisis « Enregistrer dans F
 - Pas de vibration : Safari ne la propose pas.
 - Pas de sonnerie quand l'écran est verrouillé. Le chrono reste juste au déverrouillage, et l'écran reste allumé pendant la séance si iOS l'autorise.
 - Le mode silencieux peut couper le son du chrono.
+- L'icône d'une app déjà installée ne change en général pas toute seule. Pour la renouveler : exporte en JSON, supprime l'app, réinstalle-la, puis importe. **La suppression efface les données.**
 
 ## Crédits
 
 Les croquis de `public/croquis/` sont de Bryl Lim ([Workout Guide](https://www.npmjs.com/package/@bryllim/workout-guide)), en partie d'après [Everkinetic](https://github.com/everkinetic/data), sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). Ils ont été recolorés et recadrés, et les muscles sollicités ajoutés en rouge. Ces versions modifiées gardent la même licence.
+
+Les polices [Anybody](https://fontsource.org/fonts/anybody) et [Archivo](https://fontsource.org/fonts/archivo) sont sous licence SIL Open Font License.
 
 ## Organisation du code
 

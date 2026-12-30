@@ -1,4 +1,5 @@
-import type { Exercise } from './types'
+import { kg } from './format'
+import type { Exercise, ExerciseLog } from './types'
 
 /**
  * Repères de départ pour un homme d'environ 110 kg qui reprend après un long arrêt, avec 3-4 reps en réserve.
@@ -139,4 +140,14 @@ export const GUIDES: Record<string, Guide> = {
 export function startText(ex: Exercise): string | null {
   const s = GUIDES[ex.id]?.start
   return s ? `${s[0]}-${s[1]} kg` : null
+}
+
+/** Repère affiché tant que l'exercice n'a pas de référence ; jamais prérempli. */
+export function startOf(log: ExerciseLog, ex: Exercise): [number, number] | undefined {
+  return log.suggestion.kind === 'première' && ex.weighted ? GUIDES[ex.id]?.start : undefined
+}
+
+export function suggestionText(weight: number | null, reps: number[], ex: Exercise): string {
+  if (!ex.weighted) return `${reps.length} × ${reps[0]}${ex.unit === 's' ? ' s' : ''}`
+  return weight === null ? (startText(ex) ? `env. ${startText(ex)}` : 'à choisir') : kg(weight)
 }

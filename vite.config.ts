@@ -11,9 +11,9 @@ export default defineConfig({
     includeAssets: ['apple-touch-icon.png', 'favicon.svg'],
     workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'] },
     manifest: {
-      name: 'Carnet de muscu', short_name: 'Carnet', lang: 'fr', description: 'Carnet de musculation personnel, hors ligne.',
+      name: 'Antraîne', short_name: 'Antraîne', lang: 'fr', description: 'Carnet de musculation personnel, hors ligne.',
       start_url: './', scope: './', id: './', display: 'standalone', orientation: 'portrait',
-      background_color: '#f2f4f8', theme_color: '#f2f4f8',
+      background_color: '#d3ff3f', theme_color: '#d3ff3f',
       icons: [
         { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
         { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

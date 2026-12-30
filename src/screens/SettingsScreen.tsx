@@ -85,7 +85,7 @@ export function SettingsScreen() {
 
         <Section title="Crédits">
           <p className="text-sm text-ink-2">
-            Croquis : Bryl Lim (Workout Guide), en partie d'après Everkinetic, licence{' '}
+            Polices : Anybody et Archivo, licence SIL OFL. Croquis : Bryl Lim (Workout Guide), en partie d'après Everkinetic, licence{' '}
             <a className="font-semibold text-ink underline" href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.
             Recolorés et recadrés, muscles ajoutés en rouge.
           </p>

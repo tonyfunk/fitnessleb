@@ -54,7 +54,7 @@ async function saveFile(name: string, type: string, content: string): Promise<bo
 }
 
 export async function exportJson(): Promise<boolean> {
-  const ok = await saveFile(`carnet-muscu-${dayKey(Date.now())}.json`, 'application/json', JSON.stringify(await createBackup(), null, 1))
+  const ok = await saveFile(`antraine-${dayKey(Date.now())}.json`, 'application/json', JSON.stringify(await createBackup(), null, 1))
   if (ok) {
     const count = await db.sessions.where({ status: 'terminée' }).count()
     await updateSettings({ lastExportAt: Date.now(), backupReminderFrom: count })
