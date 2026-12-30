@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+import { DailyLog } from './screens/DailyLog'
+import { History, SessionDetail } from './screens/History'
+import { Progress } from './screens/Progress'
 import { Recap } from './screens/Recap'
+import { SettingsScreen } from './screens/SettingsScreen'
 import { Today } from './screens/Today'
 import { Workout } from './screens/Workout'
 import { beep, unlockAudio, useNow, vibrate } from './ui/device'
-import { useRoute, useSettings } from './ui/hooks'
+import { go, useRoute, useSettings } from './ui/hooks'
+import { Icon, type IconName } from './ui/icons'
+import { UpdateBar } from './ui/UpdateBar'
 
 export function App() {
   const route = useRoute()
@@ -13,13 +19,57 @@ export function App() {
     <div className="mx-auto min-h-dvh max-w-lg px-2">
       <ErrorBanner />
       <RestAlarm />
-      {page === 'seance' ? <Workout id={id} /> : page === 'fin' ? <Recap id={id} /> : <Main page={page} />}
+      <Theme />
+      {page === 'seance' ? <Workout id={id} />
+        : page === 'fin' ? <Recap id={id} />
+          : page === 'reglages' ? <SettingsScreen />
+            : page === 'historique' && arg ? <SessionDetail id={id} />
+              : <Main page={page} />}
     </div>
   )
 }
 
-function Main(_: { page: string }) {
-  return <main className="pt-[env(safe-area-inset-top)] pb-28"><Today /></main>
+const TABS: { path: string; label: string; icon: IconName }[] = [
+  { path: '', label: "Aujourd'hui", icon: 'today' },
+  { path: 'progres', label: 'Progrès', icon: 'chart' },
+  { path: 'historique', label: 'Historique', icon: 'calendar' },
+  { path: 'quotidien', label: 'Quotidien', icon: 'heart' },
+]
+
+function Main({ page }: { page: string }) {
+  return (
+    <>
+      <main className="pt-[env(safe-area-inset-top)] pb-[calc(88px+env(safe-area-inset-bottom))]">
+        <UpdateBar />
+        {page === 'progres' ? <Progress /> : page === 'historique' ? <History /> : page === 'quotidien' ? <DailyLog /> : <Today />}
+      </main>
+      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]" aria-label="Écrans">
+        <div className="mx-auto grid max-w-lg grid-cols-4">
+          {TABS.map((t) => {
+            const on = t.path === (page ?? '')
+            return (
+              <button key={t.path} aria-current={on ? 'page' : undefined} onClick={() => go(`/${t.path}`)}
+                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${on ? 'text-accent' : 'text-ink-2'}`}>
+                <Icon name={t.icon} />{t.label}
+              </button>
+            )
+          })}
+        </div>
+      </nav>
+    </>
+  )
+}
+
+function Theme() {
+  const theme = useSettings()?.theme
+  useEffect(() => {
+    if (!theme) return
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('theme', theme) } catch { /* facultatif */ }
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg')
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', bg.trim())
+  }, [theme])
+  return null
 }
 
 /** Une écriture qui échoue ne doit jamais passer inaperçue. */

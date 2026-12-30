@@ -99,8 +99,8 @@ function TimerBar({ timer }: { timer: RestTimer }) {
           <span className="min-w-0 flex-1 text-sm leading-tight"><b>{over ? 'Repos terminé' : 'Ensuite'}</b><br />{timer.label}</span>
         </div>
         <div className="grid grid-cols-3 gap-2">
-          <button className={`${b} bg-white/15 dark-ui:bg-black/15`} onClick={() => shiftTimer(-15)}>−15 s</button>
-          <button className={`${b} bg-white/15 dark-ui:bg-black/15`} onClick={() => shiftTimer(15)}>+15 s</button>
+          <button className={`${b} bg-[color-mix(in_srgb,currentColor_16%,transparent)]`} onClick={() => shiftTimer(-15)}>−15 s</button>
+          <button className={`${b} bg-[color-mix(in_srgb,currentColor_16%,transparent)]`} onClick={() => shiftTimer(15)}>+15 s</button>
           <button className={`${b} ${over ? 'bg-on-accent text-accent' : 'bg-bg text-ink'}`} onClick={() => updateSettings({ timer: null })}>{over ? 'Fermer' : 'Passer'}</button>
         </div>
       </div>

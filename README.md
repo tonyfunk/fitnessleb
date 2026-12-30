@@ -1,1 +1,57 @@
-# fitnessleb
+# Carnet de muscu
+
+Web app personnelle de suivi de musculation : programme de 12 semaines, 100 % hors ligne, sans compte ni serveur. Les données restent dans le navigateur du téléphone (IndexedDB).
+
+## Lancer en local
+
+Node 22 ou plus récent.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # tests unitaires
+npx playwright install chromium   # une seule fois
+npm run test:e2e   # build + tests de bout en bout
+npm run build      # version de production dans dist/
+```
+
+Le mode hors ligne ne fonctionne qu'avec la version de production : `npm run build && npm run preview`.
+
+## Déployer gratuitement en HTTPS
+
+HTTPS est obligatoire pour installer l'app et l'utiliser hors ligne.
+
+**Cloudflare Pages** (redéploie à chaque push, accepte un dépôt privé) : connecte le dépôt GitHub depuis « Workers & Pages », puis renseigne :
+
+- commande de build : `npm run build`
+- dossier de sortie : `dist`
+- variable d'environnement : `NODE_VERSION` = `22`
+
+**Netlify Drop** (sans Git) : lance `npm run build`, puis dépose le dossier `dist` sur <https://app.netlify.com/drop>, en étant connecté pour conserver le site.
+
+> **Garde toujours la même adresse.** Les données sont liées à l'URL : si elle change, exporte d'abord en JSON depuis l'ancienne, puis importe dans la nouvelle.
+
+## Installer sur le téléphone
+
+**iPhone** : ouvre l'adresse dans Safari, Partager, « Sur l'écran d'accueil », puis Ajouter. Fais-le **avant ta première saisie** : l'app installée ne partage pas ses données avec Safari.
+
+**Android** : ouvre l'adresse dans Chrome, menu ⋮, « Ajouter à l'écran d'accueil » ou « Installer l'application ».
+
+Ouvre l'app une première fois avec du réseau ; ensuite elle fonctionne hors ligne.
+
+## Sauvegarder
+
+Réglages, « Exporter tout (JSON) ». Sur iPhone, choisis « Enregistrer dans Fichiers » (iCloud Drive, par exemple). Supprimer l'app ou effacer les données du site supprime tout ce qui n'a pas été exporté.
+
+## Limites sur iPhone
+
+- Pas de vibration : Safari ne la propose pas.
+- Pas de sonnerie quand l'écran est verrouillé. Le chrono reste juste au déverrouillage, et l'écran reste allumé pendant la séance si iOS l'autorise.
+- Le mode silencieux peut couper le son du chrono.
+
+## Organisation du code
+
+- `src/domain/` : fonctions pures (programme, progression, statistiques, sauvegarde), sans interface
+- `src/db/` : base Dexie et écritures
+- `src/ui/`, `src/screens/` : composants et écrans
+- `tests/`, `e2e/` : tests unitaires et de bout en bout
