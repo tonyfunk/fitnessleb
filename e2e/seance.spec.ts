@@ -80,3 +80,16 @@ test('douleur : exercice arrêté, enregistré et remplacé', async ({ page }) =
   await expect(card(page, 'presse-cuisses')).toContainText('Arrêté : douleur')
   await expect(check(page, 'goblet-squat', 1)).toBeVisible()
 })
+
+test('repère de départ : rien de prérempli, repris en un tap', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Démarrer' }).click()
+  const press = card(page, 'presse-cuisses')
+  await expect(press).toContainText('Repère : 60-90 kg.')
+  await expect(press.getByRole('button', { name: 'Poids, série 1 : vide' })).toBeVisible()
+  await check(page, 'presse-cuisses', 1).click()
+  await page.getByRole('button', { name: /Essayer 60 kg/ }).click()
+  await expect(press.getByRole('button', { name: 'Poids, série 2 : 60' })).toBeVisible()
+  await press.getByRole('button', { name: 'Aide : Presse à cuisses' }).click()
+  await expect(page.getByRole('heading', { name: 'Bien faire' })).toBeVisible()
+})

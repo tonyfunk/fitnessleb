@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react'
+import { GUIDES, startText } from '../domain/guide'
+import { targetRir } from '../domain/program'
 import { MUSCLES } from '../domain/muscles'
+import { num } from '../domain/format'
 import type { Exercise } from '../domain/types'
 import { Sheet } from './Sheet'
 
@@ -12,8 +15,9 @@ export function Thumb({ id, className }: { id: string; className: string }) {
   return <img src={src(id, m.poses)} alt="" draggable={false} className={`sketch shrink-0 object-contain ${className}`} />
 }
 
-export function SketchSheet({ ex, onClose }: { ex: Exercise; onClose: () => void }) {
+export function SketchSheet({ ex, week, onClose }: { ex: Exercise; week: number; onClose: () => void }) {
   const m = MUSCLES[ex.id]
+  const g = GUIDES[ex.id]
   if (!m) return null
   return (
     <Sheet title={ex.name} onClose={onClose}>
@@ -29,6 +33,28 @@ export function SketchSheet({ ex, onClose }: { ex: Exercise; onClose: () => void
         <Row color="#e83028" label="Muscles principaux">{m.main.join(', ')}</Row>
         {m.secondary.length > 0 && <Row color="#faa096" label="En renfort">{m.secondary.join(', ')}</Row>}
       </dl>
+      {g && (
+        <>
+          <section className="mt-4 rounded-xl bg-bg p-3">
+            <h3 className="font-bold">Pour débuter</h3>
+            {g.start && (
+              <>
+                <p><span className="wide text-2xl">{startText(ex)}</span>{ex.hint === 'par haltère' && <span className="text-ink-2"> par haltère</span>}</p>
+                <p className="mt-1 text-sm">
+                  Fais une série légère à la moitié, puis {ex.repMin} reps en bas du repère. 5 reps ou plus en réserve : ajoute {num(ex.step)} kg.
+                  Moins de {targetRir(week).label.split('-')[0]} : enlève {num(ex.step)} kg.
+                </p>
+              </>
+            )}
+            {g.note && <p className="mt-1 text-sm text-ink-2">{g.note}</p>}
+            {ex.equipment === 'machine' && <p className="mt-1 text-sm text-ink-2">Les machines varient beaucoup d'une salle à l'autre : fie-toi à tes reps en réserve.</p>}
+          </section>
+          <h3 className="mt-4 font-bold">Bien faire</h3>
+          <ul className="mt-1 list-disc space-y-1 pl-5 marker:text-accent">{g.tips.map((t) => <li key={t}>{t}</li>)}</ul>
+          <h3 className="mt-3 font-bold">À éviter</h3>
+          <p className="mt-1">{g.avoid}</p>
+        </>
+      )}
       <button className="btn-main mt-4" onClick={onClose}>OK</button>
     </Sheet>
   )

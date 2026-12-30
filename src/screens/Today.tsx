@@ -91,7 +91,7 @@ export function Today() {
           ? <button className="btn-main min-h-18 text-xl shadow-lg" onClick={() => { unlockAudio(); go(`/seance/${running.id}`) }}>Reprendre la séance</button>
           : <button className="btn-main min-h-18 text-xl shadow-lg" onClick={start} disabled={busy}>Démarrer</button>}
       </div>
-      {shown && <SketchSheet ex={exercises.get(shown)!} onClose={() => setShown(null)} />}
+      {shown && <SketchSheet ex={exercises.get(shown)!} week={week} onClose={() => setShown(null)} />}
     </>
   )
 }

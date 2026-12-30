@@ -4,6 +4,7 @@ import {
   undoReplace, updateExerciseNote,
 } from '../db/actions'
 import { kg, num, range, setText, shortDate } from '../domain/format'
+import { GUIDES, startText } from '../domain/guide'
 import { targetRir } from '../domain/program'
 import type { Performance } from '../domain/progression'
 import type { Exercise, ExerciseLog, WorkoutSet } from '../domain/types'
@@ -36,6 +37,8 @@ export function ExerciseCard({ log, exercise: ex, exercises, week, last, open, o
   const active = live ? log.sets.find((s) => !s.done) : undefined
   const stopped = log.status !== 'prévu'
   const hasRir = ex.unit !== 's'
+  // Repère affiché tant que l'exercice n'a pas de référence ; jamais prérempli.
+  const start = live && log.suggestion.kind === 'première' && ex.weighted ? GUIDES[ex.id]?.start : undefined
   const fields: Field[] = [...(ex.weighted ? ['weight' as const] : []), 'reps', ...(hasRir ? ['rir' as const] : [])]
 
   const openField = (set: WorkoutSet, field: Field) =>
@@ -78,7 +81,7 @@ export function ExerciseCard({ log, exercise: ex, exercises, week, last, open, o
             <div className="mb-2 flex items-center gap-2 px-1 text-sm">
               <div className="min-w-0 flex-1">
               <p className={`flex items-start gap-1.5 ${log.suggestion.kind === 'hausse' ? 'font-semibold text-accent' : 'text-ink-2'}`}>
-                {log.suggestion.kind === 'hausse' && <Icon name="up" size={18} width={2.5} />}{log.suggestion.reason}
+                {log.suggestion.kind === 'hausse' && <Icon name="up" size={18} width={2.5} />}{start ? <span><b className="text-ink">Repère : {startText(ex)}{ex.hint === 'par haltère' ? ' par haltère' : ''}.</b> Commence en bas et garde {targetRir(week).label} reps en réserve.</span> : log.suggestion.reason}
               </p>
               <p className="digits mt-1" data-testid="last-perf">
                 {last
@@ -86,8 +89,8 @@ export function ExerciseCard({ log, exercise: ex, exercises, week, last, open, o
                   : <span className="text-ink-2">Aucune performance enregistrée.</span>}
               </p>
               </div>
-              <button className="flex size-18 shrink-0 items-center justify-center rounded-xl border border-line" onClick={() => setPanel('sketch')} aria-label={`Voir le mouvement : ${ex.name}`}>
-                <Thumb id={ex.id} className="size-16" />
+              <button className="flex w-18 shrink-0 flex-col items-center rounded-xl border border-line p-1 text-xs font-semibold active:bg-bg" onClick={() => setPanel('sketch')} aria-label={`Aide : ${ex.name}`}>
+                <Thumb id={ex.id} className="size-14" />Aide
               </button>
             </div>
           )}
@@ -156,6 +159,11 @@ export function ExerciseCard({ log, exercise: ex, exercises, week, last, open, o
               </button>
             ))}
           </div>
+          {edit.field === 'weight' && start && (
+            <button className="btn-soft mb-3 w-full justify-between text-sm" onClick={() => { void setValue(edit.ids, 'weight', start[0]); setEdit(null) }}>
+              <span>Repère : {startText(ex)}</span><b>Essayer {start[0]} kg</b>
+            </button>
+          )}
           {edit.field === 'rir' ? (
             <>
               <p className="mb-2 text-center text-ink-2">Combien de reps aurais-tu encore pu faire ?</p>
@@ -180,7 +188,7 @@ export function ExerciseCard({ log, exercise: ex, exercises, week, last, open, o
         </Sheet>
       )}
 
-      {panel === 'sketch' && <SketchSheet ex={ex} onClose={() => setPanel(null)} />}
+      {panel === 'sketch' && <SketchSheet ex={ex} week={week} onClose={() => setPanel(null)} />}
 
       {panel === 'note' && (
         <Sheet title={`Note : ${ex.name}`} onClose={() => setPanel(null)}>
@@ -248,5 +256,5 @@ function ReplaceList({ ex, exercises, onPick }: { ex: Exercise; exercises: Map<s
 
 export function suggestionText(weight: number | null, reps: number[], ex: Exercise): string {
   if (!ex.weighted) return `${reps.length} × ${reps[0]}${ex.unit === 's' ? ' s' : ''}`
-  return weight === null ? 'à choisir' : kg(weight)
+  return weight === null ? (startText(ex) ? `env. ${startText(ex)}` : 'à choisir') : kg(weight)
 }
