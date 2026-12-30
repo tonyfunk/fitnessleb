@@ -21,11 +21,12 @@ Le mode hors ligne ne fonctionne qu'avec la version de production : `npm run bui
 
 HTTPS est obligatoire pour installer l'app et l'utiliser hors ligne.
 
-**Cloudflare Pages** (redéploie à chaque push, accepte un dépôt privé) : connecte le dépôt GitHub depuis « Workers & Pages », puis renseigne :
+**Cloudflare Workers** (redéploie à chaque push, accepte un dépôt privé) : dans « Workers & Pages », importe le dépôt GitHub, puis vérifie :
 
-- commande de build : `npm run build`
-- dossier de sortie : `dist`
-- variable d'environnement : `NODE_VERSION` = `22`
+- nom du projet : `fitnessleb`, comme dans `wrangler.jsonc`
+- branche de production : celle qui contient le code
+- commande de build : vide, `wrangler.jsonc` s'en charge
+- commande de déploiement : `npx wrangler deploy` (valeur par défaut)
 
 **Netlify Drop** (sans Git) : lance `npm run build`, puis dépose le dossier `dist` sur <https://app.netlify.com/drop>, en étant connecté pour conserver le site.
 

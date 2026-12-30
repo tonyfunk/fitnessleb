@@ -1,0 +1,7 @@
+{
+  "name": "fitnessleb",
+  "compatibility_date": "2026-12-01",
+  // Exécuté par « wrangler deploy », même sans commande de build dans Cloudflare.
+  "build": { "command": "npm run build" },
+  "assets": { "directory": "./dist" }
+}
