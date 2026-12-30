@@ -11,6 +11,7 @@ import { NoteField } from './bits'
 import { Icon, type IconName } from './icons'
 import { NumberPad } from './NumberPad'
 import { Confirm, Sheet } from './Sheet'
+import { SketchSheet, Thumb } from './Sketch'
 
 type Field = 'weight' | 'reps' | 'rir'
 
@@ -28,7 +29,7 @@ interface Props {
 
 export function ExerciseCard({ log, exercise: ex, exercises, week, last, open, onToggleOpen, live }: Props) {
   const [edit, setEdit] = useState<{ id: number; field: Field; ids: number[] } | null>(null)
-  const [panel, setPanel] = useState<'replace' | 'note' | 'pain' | null>(null)
+  const [panel, setPanel] = useState<'replace' | 'note' | 'pain' | 'sketch' | null>(null)
   const [removing, setRemoving] = useState<number | null>(null)
 
   const done = log.sets.filter((s) => s.done)
@@ -74,7 +75,8 @@ export function ExerciseCard({ log, exercise: ex, exercises, week, last, open, o
       {open && (
         <div className="px-2 pb-3">
           {live && !stopped && (
-            <div className="mb-2 px-1 text-sm">
+            <div className="mb-2 flex items-center gap-2 px-1 text-sm">
+              <div className="min-w-0 flex-1">
               <p className={`flex items-start gap-1.5 ${log.suggestion.kind === 'hausse' ? 'font-semibold text-accent' : 'text-ink-2'}`}>
                 {log.suggestion.kind === 'hausse' && <Icon name="up" size={18} width={2.5} />}{log.suggestion.reason}
               </p>
@@ -83,6 +85,10 @@ export function ExerciseCard({ log, exercise: ex, exercises, week, last, open, o
                   ? <><span className="text-ink-2">Le {shortDate(last.date)} : </span><b>{last.sets.filter((s) => s.done).map((s) => setText(s, ex)).join(' · ') || 'arrêté'}</b></>
                   : <span className="text-ink-2">Aucune performance enregistrée.</span>}
               </p>
+              </div>
+              <button className="flex size-18 shrink-0 items-center justify-center rounded-xl border border-line" onClick={() => setPanel('sketch')} aria-label={`Voir le mouvement : ${ex.name}`}>
+                <Thumb id={ex.id} className="size-16" />
+              </button>
             </div>
           )}
 
@@ -174,6 +180,8 @@ export function ExerciseCard({ log, exercise: ex, exercises, week, last, open, o
         </Sheet>
       )}
 
+      {panel === 'sketch' && <SketchSheet ex={ex} onClose={() => setPanel(null)} />}
+
       {panel === 'note' && (
         <Sheet title={`Note : ${ex.name}`} onClose={() => setPanel(null)}>
           <NoteField value={log.note} label="Réglage du siège, sensations…" onSave={(v) => updateExerciseNote(log.id!, v)} autoFocus />
@@ -225,8 +233,9 @@ function ReplaceList({ ex, exercises, onPick }: { ex: Exercise; exercises: Map<s
   const best = ex.alternatives.map((id) => exercises.get(id)).filter((e) => e !== undefined)
   const others = [...exercises.values()].filter((e) => e.id !== ex.id && !ex.alternatives.includes(e.id)).sort((a, b) => a.name.localeCompare(b.name, 'fr'))
   const row = (e: Exercise) => (
-    <button key={e.id} className="btn-line min-h-14 justify-between text-left" onClick={() => onPick(e.id)}>
-      <span>{e.name}</span><span className="text-sm font-normal text-ink-2">{e.equipment}</span>
+    <button key={e.id} className="btn-line min-h-16 px-3 text-left" onClick={() => onPick(e.id)}>
+      <Thumb id={e.id} className="size-13" />
+      <span className="min-w-0 flex-1">{e.name}</span><span className="text-sm font-normal text-ink-2">{e.equipment}</span>
     </button>
   )
   return (

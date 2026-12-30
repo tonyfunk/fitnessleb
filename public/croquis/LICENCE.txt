@@ -1,0 +1,8 @@
+Croquis d'exercices : licence CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/deed.fr
+
+Dessins : Bryl Lim, projet Workout Guide (@bryllim/workout-guide), https://bryllim.com
+Certaines poses sont adaptées d'Everkinetic, https://github.com/everkinetic/data (CC BY-SA 4.0).
+
+Modifications : traits recolorés, images recadrées et converties en WebP, muscles sollicités ajoutés en rouge.
+Ces versions modifiées sont distribuées sous la même licence CC BY-SA 4.0.

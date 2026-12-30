@@ -9,7 +9,7 @@ export default defineConfig({
     // La nouvelle version attend un geste : jamais de rechargement surprise en pleine séance.
     registerType: 'prompt',
     includeAssets: ['apple-touch-icon.png', 'favicon.svg'],
-    workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+    workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'] },
     manifest: {
       name: 'Carnet de muscu', short_name: 'Carnet', lang: 'fr', description: 'Carnet de musculation personnel, hors ligne.',
       start_url: './', scope: './', id: './', display: 'standalone', orientation: 'portrait',

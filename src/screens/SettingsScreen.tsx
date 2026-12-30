@@ -83,6 +83,14 @@ export function SettingsScreen() {
           </div>
         </Section>
 
+        <Section title="Crédits">
+          <p className="text-sm text-ink-2">
+            Croquis : Bryl Lim (Workout Guide), en partie d'après Everkinetic, licence{' '}
+            <a className="font-semibold text-ink underline" href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.
+            Recolorés et recadrés, muscles ajoutés en rouge.
+          </p>
+        </Section>
+
         <Section title="Réinitialisation">
           <p className="mb-3 text-sm text-ink-2">Efface les séances, le quotidien et les réglages de ce téléphone.</p>
           <button className="btn-line w-full" onClick={() => setReset(1)}>Tout effacer…</button>

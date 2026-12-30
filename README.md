@@ -50,6 +50,10 @@ Réglages, « Exporter tout (JSON) ». Sur iPhone, choisis « Enregistrer dans F
 - Pas de sonnerie quand l'écran est verrouillé. Le chrono reste juste au déverrouillage, et l'écran reste allumé pendant la séance si iOS l'autorise.
 - Le mode silencieux peut couper le son du chrono.
 
+## Crédits
+
+Les croquis de `public/croquis/` sont de Bryl Lim ([Workout Guide](https://www.npmjs.com/package/@bryllim/workout-guide)), en partie d'après [Everkinetic](https://github.com/everkinetic/data), sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). Ils ont été recolorés et recadrés, et les muscles sollicités ajoutés en rouge. Ces versions modifiées gardent la même licence.
+
 ## Organisation du code
 
 - `src/domain/` : fonctions pures (programme, progression, statistiques, sauvegarde), sans interface

@@ -21,10 +21,15 @@ test('fonctionne entièrement hors ligne, rechargement compris', async ({ page, 
   await context.setOffline(true)
   await page.reload()
   await page.getByRole('button', { name: 'Démarrer' }).click()
+  await page.waitForURL(/seance/)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Séance A' })).toBeVisible()
   // Lève une erreur si la police n'est pas servie par le cache hors ligne
   expect(await page.evaluate(async () => (await document.fonts.load('16px "Archivo Variable"', 'Aé')).length)).toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Voir le mouvement : Presse à cuisses' }).click()
+  await expect(page.getByText('Quadriceps')).toBeVisible()
+  // Croquis réellement chargés sans réseau
+  await expect.poll(() => page.locator('dialog img').evaluateAll((l) => l.map((i) => (i as HTMLImageElement).naturalWidth > 0))).toEqual([true, true])
 })
 
 test('historique : corriger puis supprimer une séance', async ({ page }) => {

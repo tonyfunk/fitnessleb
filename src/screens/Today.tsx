@@ -7,6 +7,7 @@ import { askPersistence, unlockAudio, useNow } from '../ui/device'
 import { suggestionText } from '../ui/ExerciseCard'
 import { go, useExercises, useSessions, useSettings } from '../ui/hooks'
 import { Icon } from '../ui/icons'
+import { SketchSheet, Thumb } from '../ui/Sketch'
 
 export function Today() {
   const sessions = useSessions()
@@ -14,6 +15,7 @@ export function Today() {
   const settings = useSettings()
   const now = useNow(30_000)
   const [busy, setBusy] = useState(false)
+  const [shown, setShown] = useState<string | null>(null)
   if (!sessions || !exercises?.size || !settings) return null
 
   const running = sessions.find((s) => s.status === 'en cours')
@@ -72,11 +74,14 @@ export function Today() {
               <li key={e.id} className="flex justify-between gap-3 py-2.5"><span>{exercises.get(e.exerciseId)?.name}</span><span className="digits font-semibold">{e.sets.filter((s) => s.done).length}/{e.sets.length}</span></li>
             ))
             : planSession(number, sessions, exercises, now).map(({ exercise: ex, sets, suggestion: s }) => (
-              <li key={ex.id} className="flex items-baseline justify-between gap-3 py-2.5">
-                <span className="min-w-0">{ex.name}{ex.weighted && <span className="digits text-ink-2"> × {sets}</span>}</span>
+              <li key={ex.id}>
+                <button className="flex min-h-14 w-full items-center gap-3 py-1 text-left" onClick={() => setShown(ex.id)}>
+                <Thumb id={ex.id} className="size-12" />
+                <span className="min-w-0 flex-1">{ex.name}{ex.weighted && <span className="digits text-ink-2">{`\u00a0×\u00a0${sets}`}</span>}</span>
                 <span className={`digits flex shrink-0 items-center gap-1 font-semibold ${s.kind === 'hausse' ? 'text-accent' : s.weight === null && ex.weighted ? 'font-normal text-ink-2' : ''}`}>
                   {s.kind === 'hausse' && <Icon name="up" size={16} width={3} />}{suggestionText(s.weight, s.reps, ex)}
                 </span>
+                </button>
               </li>
             ))}
         </ul>
@@ -86,6 +91,7 @@ export function Today() {
           ? <button className="btn-main min-h-18 text-xl shadow-lg" onClick={() => { unlockAudio(); go(`/seance/${running.id}`) }}>Reprendre la séance</button>
           : <button className="btn-main min-h-18 text-xl shadow-lg" onClick={start} disabled={busy}>Démarrer</button>}
       </div>
+      {shown && <SketchSheet ex={exercises.get(shown)!} onClose={() => setShown(null)} />}
     </>
   )
 }
