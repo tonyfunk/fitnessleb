@@ -1,4 +1,4 @@
-import { planSession } from '../db/actions'
+import { planSession, upcoming } from '../db/actions'
 import { duration, num } from '../domain/format'
 import { suggestionText } from '../domain/guide'
 import { SESSIONS_PER_WEEK, TOTAL_SESSIONS } from '../domain/program'
@@ -19,9 +19,12 @@ export function Recap({ id }: { id: number }) {
   // Un seul par exercice : la charge d'abord, sinon le 1RM estimé.
   const records = recordsOf(session, sessions, exercises).filter((r, i, all) => all.findIndex((x) => x.exerciseId === r.exerciseId) === i)
   const upTo = sessions.filter((s) => s.startedAt <= session.startedAt)
-  // Même séance (A ou B) deux numéros plus loin ; après la 36e, début du cycle suivant.
-  const n = session.number + 2 > TOTAL_SESSIONS ? session.number + 2 - TOTAL_SESSIONS : session.number + 2
-  const plan = planSession(n, upTo, exercises, (session.endedAt ?? session.startedAt) + 1)
+  // La même séance, deux numéros plus loin ; après une express, celle que le programme propose ensuite.
+  const nextType = session.type === 'C' ? upcoming(upTo, session.cycle).type : session.type
+  const later = session.number + (session.type === 'C' ? 1 : 2)
+  // Après la 36e, début du cycle suivant.
+  const n = later > TOTAL_SESSIONS ? later - TOTAL_SESSIONS : later
+  const plan = planSession(n, nextType, upTo, exercises, (session.endedAt ?? session.startedAt) + 1)
   const sets = session.exercises.flatMap((e) => e.sets).filter((s) => s.done).length
 
   const min = Math.round(((session.endedAt ?? session.startedAt) - session.startedAt) / 60_000)
@@ -61,7 +64,7 @@ export function Recap({ id }: { id: number }) {
           </section>
         )}
         <section className="mt-5">
-          <h2 className="font-bold">Prochaine séance {session.type}</h2>
+          <h2 className="font-bold">Prochaine séance {nextType}</h2>
           <ul className="divide-y divide-line">
             {plan.map(({ exercise: ex, suggestion: s }) => {
               const text = <span className="wide text-lg">{suggestionText(s.weight, s.reps, ex)}</span>

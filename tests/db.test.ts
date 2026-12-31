@@ -10,8 +10,8 @@ import { DAY, T0 } from './helpers'
 beforeEach(() => a.resetAll())
 
 /** Fait une séance entière, toutes séries validées au maximum avec 2 reps en réserve. */
-async function doSession(at: number, start = 40) {
-  const id = await a.startSession(at)
+async function doSession(at: number, start = 40, type?: 'A' | 'B' | 'C') {
+  const id = await a.startSession(at, type)
   const s = (await a.loadSession(id))!
   const defs = new Map((await db.exercises.toArray()).map((e) => [e.id, e]))
   let t = at + 600_000
@@ -61,6 +61,25 @@ describe('programme complet en base', () => {
     expect(await db.sessions.count()).toBe(1)
   })
 
+  it('séance C express : compte dans le programme, fait progresser A, et l’alternance reprend', async () => {
+    await doSession(T0)
+    const c = await doSession(T0 + 2 * DAY, 40, 'C')
+    expect(c).toMatchObject({ number: 2, type: 'C', week: 1 })
+    expect(c.exercises.map((e) => e.sets[0].weight)).toEqual([45, 42, 45])
+    expect(a.upcoming(await a.loadSessions(), 1)).toMatchObject({ number: 3, type: 'B', week: 1 })
+    await doSession(T0 + 4 * DAY)
+    const next = (await a.loadSession(await a.startSession(T0 + 7 * DAY)))!
+    expect(next).toMatchObject({ number: 4, type: 'A', week: 2 })
+    expect(next.exercises[0].sets[0].weight).toBe(50)
+    expect(parseBackup(JSON.stringify(await createBackup())).data.sessions.map((s) => s.type)).toEqual(['A', 'C', 'B', 'A'])
+  })
+
+  it('choisir une séance ne remplace pas celle déjà en cours', async () => {
+    const id = await a.startSession(T0)
+    expect(await a.startSession(T0 + 1000, 'C')).toBe(id)
+    expect((await a.loadSession(id))!.type).toBe('A')
+  })
+
   it('abandonner ne fait pas avancer le programme', async () => {
     await doSession(T0)
     await a.deleteSession(await a.startSession(T0 + DAY))
@@ -71,7 +90,7 @@ describe('programme complet en base', () => {
   it('modifier l’historique recalcule la charge suivante', async () => {
     const s1 = await doSession(T0)
     await doSession(T0 + 2 * DAY)
-    const plan = async () => a.planSession(3, await a.loadSessions(), new Map((await db.exercises.toArray()).map((e) => [e.id, e])), T0 + 4 * DAY)[0].suggestion.weight
+    const plan = async () => a.planSession(3, 'A', await a.loadSessions(), new Map((await db.exercises.toArray()).map((e) => [e.id, e])), T0 + 4 * DAY)[0].suggestion.weight
     expect(await plan()).toBe(45)
     await a.setValue([s1.exercises[0].sets[1].id!], 'reps', 9)
     expect(await plan()).toBe(40)

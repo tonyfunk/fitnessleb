@@ -2,6 +2,8 @@
 
 Web app personnelle de suivi de musculation : programme de 12 semaines, 100 % hors ligne, sans compte ni serveur. Les données restent dans le navigateur du téléphone (IndexedDB).
 
+Les séances A et B alternent. Sur l'accueil, glisser le bandeau permet d'en choisir une autre, dont C, une express d'environ 30 min hors alternance. Toute séance terminée compte dans les 36.
+
 ## Lancer en local
 
 Node 22 ou plus récent.

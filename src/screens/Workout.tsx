@@ -130,7 +130,7 @@ export function Workout({ id }: { id: number }) {
             </button>
           )
         })}
-        <CheckRow plain checked={session.cardioDone} onChange={(v) => updateSession(id, { cardioDone: v })} title="Cardio final" text="15 min de marche inclinée ou vélo, en pouvant encore parler" />
+        <CheckRow plain checked={session.cardioDone} onChange={(v) => updateSession(id, { cardioDone: v })} title="Cardio final" text={`${session.type === 'C' ? 'Facultatif en express : ' : ''}15 min de marche inclinée ou vélo, en pouvant encore parler`} />
       </div>
       <div className="mt-3 grid gap-2">
         <NoteField value={session.note} label="Note de séance" onSave={(v) => updateSession(id, { note: v })} />

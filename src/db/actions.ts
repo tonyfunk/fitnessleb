@@ -1,8 +1,8 @@
 import { nextSetLabel } from '../domain/timer'
-import { nextNumber, sessionType, setCount, targetRir, TEMPLATES, TOTAL_SESSIONS, weekOf } from '../domain/program'
+import { nextNumber, nextType, setCount, targetRir, TEMPLATES, TOTAL_SESSIONS, weekOf } from '../domain/program'
 import { performancesOf, suggest } from '../domain/progression'
 import { effectiveEnd } from '../domain/stats'
-import type { Exercise, Session, SessionLog, Settings, Suggestion, WorkoutSet, Daily } from '../domain/types'
+import type { Exercise, Session, SessionLog, SessionType, Settings, Suggestion, WorkoutSet, Daily } from '../domain/types'
 import { DEFAULT_SETTINGS, db, seed } from './db'
 
 const workout = [db.sessions, db.sessionExercises, db.sets, db.exercises, db.settings]
@@ -49,18 +49,19 @@ function assemble(sessions: Session[], exercises: Omit<SessionLog['exercises'][n
 }
 
 export function upcoming(sessions: SessionLog[], cycle: number) {
-  const number = nextNumber(sessions.filter((s) => s.cycle === cycle && s.status === 'terminée').map((s) => s.number))
-  return { number, finished: number > TOTAL_SESSIONS, type: sessionType(number), week: weekOf(number) }
+  const finished = sessions.filter((s) => s.cycle === cycle && s.status === 'terminée')
+  const number = nextNumber(finished.map((s) => s.number))
+  return { number, finished: number > TOTAL_SESSIONS, type: nextType(finished), week: weekOf(number) }
 }
 
 export interface PlannedExercise { exercise: Exercise; sets: number; suggestion: Suggestion }
 
-/** Contenu et charges proposées pour la séance `number`. */
-export function planSession(number: number, sessions: SessionLog[], exercises: Map<string, Exercise>, now: number): PlannedExercise[] {
+/** Contenu et charges proposées pour la séance `number`, de type `type`. */
+export function planSession(number: number, type: SessionType, sessions: SessionLog[], exercises: Map<string, Exercise>, now: number): PlannedExercise[] {
   const week = weekOf(number)
-  return TEMPLATES[sessionType(number)].map(({ exerciseId, sets: base }, i) => {
+  return TEMPLATES[type].map(({ exerciseId, sets: base }, i) => {
     const exercise = exercises.get(exerciseId)!
-    const sets = setCount(week, i, base)
+    const sets = setCount(type, week, i, base)
     return { exercise, sets, suggestion: suggestFor(exercise, sessions, week, sets, now) }
   })
 }
@@ -91,8 +92,8 @@ async function addExercise(sessionId: number, order: number, exercise: Exercise,
   return id!
 }
 
-/** Démarre la prochaine séance, ou renvoie celle déjà en cours. */
-export async function startSession(now = Date.now()): Promise<number> {
+/** Démarre la prochaine séance, du type prévu ou choisi, ou renvoie celle déjà en cours. */
+export async function startSession(now = Date.now(), chosen?: SessionType): Promise<number> {
   return db.transaction('rw', workout, async () => {
     const running = await db.sessions.where({ status: 'en cours' }).first()
     if (running) return running.id!
@@ -100,11 +101,12 @@ export async function startSession(now = Date.now()): Promise<number> {
     const sessions = await loadSessions()
     const next = upcoming(sessions, cycle)
     if (next.finished) throw new Error('Le programme est terminé : lance un nouveau cycle.')
+    const type = chosen ?? next.type
     const id = await db.sessions.add({
-      cycle, number: next.number, type: next.type, week: next.week, status: 'en cours',
+      cycle, number: next.number, type, week: next.week, status: 'en cours',
       startedAt: now, endedAt: null, warmupDone: false, cardioDone: false, note: '',
     })
-    for (const [i, p] of planSession(next.number, sessions, await exerciseMap(), now).entries()) {
+    for (const [i, p] of planSession(next.number, type, sessions, await exerciseMap(), now).entries()) {
       await addExercise(id!, i, p.exercise, next.week, p.sets, p.suggestion)
     }
     return id!

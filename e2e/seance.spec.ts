@@ -140,3 +140,59 @@ test('repère de départ : rien de prérempli, repris en un tap', async ({ page 
   await press.getByRole('button', { name: 'Aide : Presse à cuisses' }).click()
   await expect(page.getByRole('heading', { name: 'Bien faire' })).toBeVisible()
 })
+
+/** Vrai geste tactile, au milieu de l'écran */
+async function swipe(page: Page, from: [number, number], to: [number, number]) {
+  const cdp = await page.context().newCDPSession(page)
+  const at = (i: number) => [{ x: from[0] + ((to[0] - from[0]) * i) / 8, y: from[1] + ((to[1] - from[1]) * i) / 8 }]
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) })
+  for (let i = 1; i <= 8; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i) })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+}
+
+test('glisser entre A, B et C, faire une express, puis reprendre l’alternance', async ({ page }) => {
+  await page.goto('/')
+  const title = (t: string) => page.getByRole('heading', { name: `Séance ${t}` })
+  await expect(title('A')).toBeVisible()
+  await expect(page.getByText('Prévue', { exact: true })).toBeVisible()
+  // Rien avant A
+  await swipe(page, [120, 200], [320, 205])
+  await expect(title('A')).toBeVisible()
+  await swipe(page, [320, 200], [120, 205])
+  await expect(title('B')).toBeVisible()
+  await expect(page.getByText('À la place de A')).toBeVisible()
+  // Glisser en partant d'un exercice n'ouvre pas sa fiche
+  await swipe(page, [320, 400], [120, 405])
+  await expect(title('C')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  // Un geste vertical ne change rien
+  await swipe(page, [200, 500], [215, 300])
+  await expect(title('C')).toBeVisible()
+  await page.getByRole('button', { name: 'Séance A, prévue' }).click()
+  await expect(title('A')).toBeVisible()
+  await page.getByRole('button', { name: 'Séance C express' }).click()
+  await expect(page.locator('main li')).toHaveCount(3)
+
+  await page.getByRole('button', { name: 'Démarrer la séance C' }).click()
+  await validate(page, 'presse-cuisses', 1).click()
+  await type(page, '60')
+  await page.getByRole('button', { name: 'OK', exact: true }).click()
+  await validate(page, 'presse-cuisses', 1).click()
+  // Séance en cours : plus de choix possible sur l'accueil
+  await page.goto('/#/')
+  await expect(page.getByRole('button', { name: 'Reprendre la séance' })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Choisir la séance' })).toHaveCount(0)
+  await swipe(page, [120, 200], [320, 205])
+  await expect(title('C')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Reprendre la séance' }).click()
+  await page.getByRole('button', { name: 'Passer', exact: true }).click()
+  await page.getByRole('button', { name: 'Toute la séance' }).click()
+  await page.getByRole('button', { name: 'Terminer la séance' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Terminer la séance' }).click()
+  await expect(page.getByRole('heading', { name: 'Séance C terminée' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Prochaine séance A' })).toBeVisible()
+  await page.getByRole('button', { name: 'Terminé', exact: true }).click()
+  await expect(title('A')).toBeVisible()
+  await expect(page.getByText('Prévue', { exact: true })).toBeVisible()
+})

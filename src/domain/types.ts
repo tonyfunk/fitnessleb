@@ -1,4 +1,5 @@
-export type SessionType = 'A' | 'B'
+/** A et B alternent ; C est une séance express, choisie à la main */
+export type SessionType = 'A' | 'B' | 'C'
 export type Unit = 'reps' | 's'
 export type Equipment = 'machine' | 'haltères' | 'poids du corps'
 

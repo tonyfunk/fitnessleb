@@ -28,7 +28,7 @@ const suggestion = shape({ kind: isStr, weight: maybe(isNum), reps: listOf(isNum
 
 const TABLES: Record<keyof BackupData, Check> = {
   sessions: shape({
-    id: isId, cycle: isId, number: isId, type: oneOf('A', 'B'), week: isId, status: oneOf('en cours', 'terminée'),
+    id: isId, cycle: isId, number: isId, type: oneOf('A', 'B', 'C'), week: isId, status: oneOf('en cours', 'terminée'),
     startedAt: isNum, endedAt: maybe(isNum), warmupDone: isBool, cardioDone: isBool, note: isStr,
   }),
   sessionExercises: shape({

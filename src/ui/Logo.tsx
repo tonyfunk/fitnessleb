@@ -3,7 +3,7 @@ import { setCount, TOTAL_WEEKS } from '../domain/program'
 
 const RADIUS: Record<number, number> = { 2: 60, 3: 78, 4: 96 }
 /** Rayon de chaque semaine : suit le nombre de séries d'un exercice principal. */
-const WEEKS = Array.from({ length: TOTAL_WEEKS }, (_, i) => RADIUS[setCount(i + 1, 0, 3)])
+const WEEKS = Array.from({ length: TOTAL_WEEKS }, (_, i) => RADIUS[setCount('A', i + 1, 0, 3)])
 
 function part(from: number, to: number, r: number, gap: number, hole: number): string {
   const [a, b] = [from, to].map((w) => (w * 30 - 90) * (Math.PI / 180))

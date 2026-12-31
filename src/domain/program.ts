@@ -20,11 +20,18 @@ export const TEMPLATES: Record<SessionType, { exerciseId: string; sets: number }
     { exerciseId: 'developpe-epaules-machine', sets: 3 },
     { exerciseId: 'pallof-press', sets: 2 },
   ],
+  // Express : trois exercices de A, pour que leurs charges continuent de progresser
+  C: [
+    { exerciseId: 'presse-cuisses', sets: 3 },
+    { exerciseId: 'developpe-couche-halteres', sets: 3 },
+    { exerciseId: 'tirage-vertical', sets: 3 },
+  ],
 }
 
-/** Alternance stricte : séance 1 = A, 2 = B, 3 = A, 4 = B… */
-export function sessionType(number: number): SessionType {
-  return number % 2 === 1 ? 'A' : 'B'
+/** Prochaine séance proposée : l'autre que la dernière A ou B terminée du cycle. C n'entre pas dans l'alternance. */
+export function nextType(finished: { number: number; type: SessionType }[]): SessionType {
+  const last = finished.filter((s) => s.type !== 'C').sort((a, b) => a.number - b.number).at(-1)
+  return last?.type === 'A' ? 'B' : 'A'
 }
 
 /** La semaine avance toutes les 3 séances, jamais selon le calendrier. */
@@ -41,10 +48,10 @@ export function nextNumber(finishedNumbers: number[]): number {
   return finishedNumbers.reduce((max, n) => Math.max(max, n), 0) + 1
 }
 
-/** Nombre de séries pour l'exercice en position `position` (0 = premier). */
-export function setCount(week: number, position: number, baseSets: number): number {
+/** Nombre de séries pour l'exercice en position `position` (0 = premier). L'express reste courte : jamais de série en plus. */
+export function setCount(type: SessionType, week: number, position: number, baseSets: number): number {
   if (week <= 2 || week === DELOAD_WEEK) return 2
-  if (week === 9 || week === 11 || week === 12) return baseSets + (position < 3 ? 1 : 0)
+  if (week === 9 || week === 11 || week === 12) return baseSets + (type !== 'C' && position < 3 ? 1 : 0)
   return baseSets
 }
 

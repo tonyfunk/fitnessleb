@@ -1,15 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { nextNumber, sessionType, setCount, targetRir, TEMPLATES, TOTAL_SESSIONS, weekOf } from '../src/domain/program'
+import { nextNumber, nextType, setCount, targetRir, TEMPLATES, TOTAL_SESSIONS, weekOf } from '../src/domain/program'
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
-const setsFor = (type: 'A' | 'B', week: number) => TEMPLATES[type].map((t, i) => setCount(week, i, t.sets))
+const setsFor = (type: 'A' | 'B' | 'C', week: number) => TEMPLATES[type].map((t, i) => setCount(type, week, i, t.sets))
 
 describe('alternance A/B', () => {
-  it('fait A B A puis B A B', () => {
-    expect(range(6).map(sessionType).join('')).toBe('ABABAB')
+  const follow = (types: string) => nextType([...types].map((t, i) => ({ number: i + 1, type: t as 'A' | 'B' | 'C' })))
+  it('alterne A et B sur 36 séances quand on suit le programme', () => {
+    let done = ''
+    for (const _ of range(TOTAL_SESSIONS)) done += follow(done)
+    expect(done).toBe('AB'.repeat(18))
   })
-  it('ne répète jamais deux fois la même séance sur 36 séances', () => {
-    for (const n of range(TOTAL_SESSIONS - 1)) expect(sessionType(n)).not.toBe(sessionType(n + 1))
+  it('repart de la dernière séance faite quand on a choisi autrement', () => {
+    expect(follow('B')).toBe('A')
+    expect(follow('AA')).toBe('B')
+  })
+  it('C est un joker : ni proposée, ni comptée dans l’alternance', () => {
+    expect(follow('C')).toBe('A')
+    expect(follow('AC')).toBe('B')
+    expect(follow('ABCC')).toBe('A')
   })
   it("supprimer une ancienne séance ne casse pas l'alternance", () => {
     expect(nextNumber([1, 2, 4, 5])).toBe(6)
@@ -36,6 +45,10 @@ describe('nombre de séries', () => {
       expect(setsFor('A', w)).toEqual([3, 3, 3, 2, 3])
       expect(setsFor('B', w)).toEqual([3, 3, 3, 3, 2])
     }
+  })
+  it('C garde 3 séries, même les semaines chargées', () => {
+    for (const w of [3, 9, 11, 12]) expect(setsFor('C', w)).toEqual([3, 3, 3])
+    for (const w of [1, 2, 10]) expect(setsFor('C', w)).toEqual([2, 2, 2])
   })
   it('+1 série sur les 3 premiers exercices en semaines 9, 11 et 12', () => {
     for (const w of [9, 11, 12]) {
