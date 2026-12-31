@@ -52,8 +52,8 @@ test('historique : corriger puis supprimer une séance', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Séance A' })).toBeVisible()
 })
 
-test('quotidien : virgule décimale et ajouts rapides conservés', async ({ page }) => {
-  await page.goto('/#/quotidien')
+test('journal : virgule décimale et ajouts rapides conservés', async ({ page }) => {
+  await page.goto('/#/journal')
   await page.getByRole('button', { name: /Poids du corps/ }).click()
   for (const k of ['1', '0', '9', 'Virgule', '4']) await page.getByRole('button', { name: k, exact: true }).click()
   await page.getByRole('button', { name: 'OK', exact: true }).click()
@@ -64,6 +64,56 @@ test('quotidien : virgule décimale et ajouts rapides conservés', async ({ page
   await page.reload()
   await expect(page.getByRole('button', { name: 'Poids du corps : 109,4 kg' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Protéines : 70 g' })).toBeVisible()
+})
+
+test('journal : aliments, repas et création, hors ligne', async ({ page, context }) => {
+  await page.goto('/')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.reload()
+  await page.waitForFunction(() => navigator.serviceWorker.controller)
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Journal' }).click()
+  const kcal = page.getByTestId('kcal')
+  await page.getByRole('button', { name: 'Ajouter un aliment' }).click()
+  // Un tap sur « + » : portion usuelle, puis annulation
+  await page.getByRole('button', { name: 'Ajouter Banane' }).click()
+  await page.getByRole('button', { name: 'Annuler', exact: true }).click()
+  await page.getByLabel('Chercher un aliment').fill('oeuf')
+  await page.getByRole('button', { name: /^Œuf dur/ }).click()
+  await page.getByRole('button', { name: '3', exact: true }).click()
+  await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
+  // Aliment absent : création depuis l'étiquette
+  await page.getByLabel('Chercher un aliment').fill('whey')
+  await page.getByRole('button', { name: 'Créer un aliment' }).click()
+  await page.getByLabel('kcal').fill('1600')
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  await expect(page.getByRole('alert')).toContainText('kJ')
+  await page.getByLabel('kcal').fill('380')
+  await page.getByLabel('Protéines (g)').fill('78,5')
+  await page.getByLabel('Nom de la portion').fill('dose')
+  await page.getByLabel('Poids (g)').fill('30')
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  await page.getByRole('button', { name: 'Favori' }).click()
+  await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
+  await page.getByRole('button', { name: 'Terminé', exact: true }).click()
+  await expect(kcal).toHaveText('315') // 3 x 50 g à 134 + 30 g à 380
+  await expect(page.getByText('reste 2 185')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Enregistrer comme repas' }).click()
+  await page.getByLabel('Nom du repas').fill('Petit-déj')
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  await page.getByRole('button', { name: /^Œuf dur 3 œufs/ }).click()
+  await page.getByRole('button', { name: '2', exact: true }).click()
+  await page.getByRole('button', { name: 'OK', exact: true }).click()
+  await expect(kcal).toHaveText('248')
+  await page.getByRole('button', { name: 'Ajouter un aliment' }).click()
+  await page.getByRole('button', { name: 'Ajouter Petit-déj' }).click()
+  await page.getByRole('button', { name: 'Terminé', exact: true }).click()
+  await expect(kcal).toHaveText('563')
+  await page.reload()
+  await expect(kcal).toHaveText('563')
+  await page.getByRole('button', { name: '+20 g' }).click()
+  await expect(page.getByText('81 g des aliments, 20 g ajoutés ici')).toBeVisible()
 })
 
 test('export, réinitialisation à double confirmation, import', async ({ page }) => {
@@ -105,11 +155,21 @@ test('390 x 844 : pas de débordement, boutons de 48 px minimum', async ({ page 
   }
   const clean = { overflow: 0, small: [] }
   await quickSession(page)
-  for (const path of ['/', '/progres', '/historique', '/historique/1', '/quotidien', '/reglages', '/fin/1']) {
+  for (const path of ['/', '/progres', '/historique', '/historique/1', '/journal', '/reglages', '/fin/1']) {
     await page.goto(`/#${path}`)
     expect(await audit(), path).toEqual(clean)
   }
+  await page.goto('/#/journal')
+  await page.getByRole('button', { name: 'Ajouter un aliment' }).click()
+  await page.getByLabel('Chercher un aliment').fill('pain')
+  expect(await audit(), 'recherche').toEqual(clean)
+  await page.getByRole('button', { name: /^Pain complet 1 tranche/ }).click()
+  expect(await audit(), 'quantité').toEqual(clean)
+  await page.getByRole('button', { name: 'Liste' }).click()
+  await page.getByRole('button', { name: 'Créer un aliment' }).click()
+  expect(await audit(), 'création').toEqual(clean)
   await page.goto('/#/')
+  await page.reload()
   await page.getByRole('button', { name: 'Démarrer' }).click()
   expect(await audit(), 'séance').toEqual(clean)
   await page.getByRole('button', { name: /^Poids, série 1/ }).click()

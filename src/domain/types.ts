@@ -97,6 +97,10 @@ export interface Settings {
   sound: boolean
   vibration: boolean
   timer: RestTimer | null
+  /** null : pas d'objectif */
+  kcalTarget: number | null
+  /** Clés des aliments favoris */
+  favorites: string[]
   lastExportAt: number | null
   /** Nombre de séances terminées lors du dernier export ou du dernier report du rappel */
   backupReminderFrom: number

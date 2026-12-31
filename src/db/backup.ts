@@ -1,5 +1,5 @@
 import { BACKUP_APP, BACKUP_VERSION, type Backup } from '../domain/backup'
-import { toCsv } from '../domain/csv'
+import { foodCsv, toCsv } from '../domain/csv'
 import { dayKey } from '../domain/format'
 import { loadSessions, updateSettings } from './actions'
 import { DEFAULT_SETTINGS, db, seed } from './db'
@@ -14,6 +14,9 @@ export async function createBackup(now = Date.now()): Promise<Backup> {
       exercises: await db.exercises.toArray(),
       daily: await db.daily.toArray(),
       settings: await db.settings.toArray(),
+      foods: await db.foods.toArray(),
+      meals: await db.meals.toArray(),
+      foodLog: await db.foodLog.toArray(),
     },
   }))
 }
@@ -27,6 +30,9 @@ export async function restoreBackup({ data }: Backup): Promise<void> {
     await db.sets.bulkAdd(data.sets)
     await db.exercises.bulkAdd(data.exercises)
     await db.daily.bulkAdd(data.daily)
+    await db.foods.bulkAdd(data.foods)
+    await db.meals.bulkAdd(data.meals)
+    await db.foodLog.bulkAdd(data.foodLog)
     if (data.settings[0]) await db.settings.add({ ...DEFAULT_SETTINGS, ...data.settings[0], timer: null })
     await seed(db)
   })
@@ -66,3 +72,5 @@ export async function exportCsv(): Promise<boolean> {
   const exercises = new Map((await db.exercises.toArray()).map((e) => [e.id, e]))
   return saveFile(`seances-${dayKey(Date.now())}.csv`, 'text/csv', toCsv(await loadSessions(), exercises))
 }
+
+export const exportFoodCsv = async () => saveFile(`alimentation-${dayKey(Date.now())}.csv`, 'text/csv', foodCsv(await db.foodLog.toArray()))

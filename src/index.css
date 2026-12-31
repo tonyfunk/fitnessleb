@@ -125,8 +125,9 @@
 
 dialog.sheet {
   @apply fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-surface p-4 text-ink;
-  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom) + var(--kb, 0px));
 }
+dialog.sheet.tall { height: 92dvh; }
 dialog.sheet::backdrop { background: rgb(12 14 8 / 0.5); }
 dialog.sheet[open] { animation: sheet-in 0.18s ease-out; }
 @keyframes swipe-in { from { transform: translateX(var(--from, 0px)); opacity: 0; } }

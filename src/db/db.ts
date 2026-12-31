@@ -1,9 +1,11 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import { CATALOG } from '../domain/catalog'
+import type { CustomFood, FoodEntry, Meal } from '../domain/foods'
 import type { Daily, Exercise, Session, SessionExercise, Settings, WorkoutSet } from '../domain/types'
 
 export const DEFAULT_SETTINGS: Settings = {
   id: 'app', cycle: 1, theme: 'clair', sound: true, vibration: true,
+  kcalTarget: 2500, favorites: [],
   timer: null, lastExportAt: null, backupReminderFrom: 0,
 }
 
@@ -14,6 +16,9 @@ export class AppDB extends Dexie {
   exercises!: Table<Exercise, string>
   daily!: Table<Daily, string>
   settings!: Table<Settings, string>
+  foods!: EntityTable<CustomFood, 'id'>
+  meals!: EntityTable<Meal, 'id'>
+  foodLog!: EntityTable<FoodEntry, 'id'>
 
   constructor(name = 'carnet-muscu') {
     // « strict » : une écriture n'est confirmée qu'une fois sur le disque.
@@ -26,6 +31,8 @@ export class AppDB extends Dexie {
       daily: 'date',
       settings: 'id',
     })
+    // v2 : alimentation. Les tables existantes ne sont pas touchées.
+    this.version(2).stores({ foods: '++id', meals: '++id', foodLog: '++id, date' })
     this.on('ready', () => seed(this))
   }
 }

@@ -1,4 +1,5 @@
 import { dayKey, num } from './format'
+import { gramsOf, kcalOf, proteinOf, type FoodEntry } from './foods'
 import type { Exercise, SessionLog } from './types'
 
 const HEADER = ['date', 'cycle', 'séance', 'type', 'semaine', 'exercice', 'statut', 'douleur', 'série', 'poids_kg', 'reps', 'durée_s', 'reps_en_réserve', 'validée', 'note_exercice', 'note_séance']
@@ -22,5 +23,13 @@ export function toCsv(sessions: SessionLog[], exercises: Map<string, Exercise>):
       ])
     }),
   )
-  return '\ufeff' + [HEADER, ...rows].map((r) => r.map(cell).join(';')).join('\r\n')
+  return sheet([HEADER, ...rows])
+}
+
+const sheet = (rows: (string | number | null)[][]) => '\ufeff' + rows.map((r) => r.map(cell).join(';')).join('\r\n')
+
+export function foodCsv(log: FoodEntry[]): string {
+  const rows = [...log].sort((a, b) => a.date.localeCompare(b.date) || a.at - b.at)
+    .map((e) => [e.date, e.name, gramsOf(e), e.drink ? 'ml' : 'g', Math.round(kcalOf(e)), e.protein === null ? null : Math.round(proteinOf(e) * 10) / 10])
+  return sheet([['date', 'aliment', 'quantité', 'unité', 'kcal', 'protéines_g'], ...rows])
 }

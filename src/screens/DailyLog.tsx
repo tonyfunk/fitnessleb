@@ -3,11 +3,14 @@ import { useEffect, useRef, useState } from 'react'
 import { setDaily } from '../db/actions'
 import { db } from '../db/db'
 import { addDays, dayKey, fromDayKey, longDate, num } from '../domain/format'
+import { totals } from '../domain/foods'
 import { movingAverage } from '../domain/stats'
 import type { Daily } from '../domain/types'
 import { Header } from '../ui/bits'
 import { useNow } from '../ui/device'
-import { go } from '../ui/hooks'
+import { AddFood } from '../ui/AddFood'
+import { DaySummary, FoodList } from '../ui/FoodDay'
+import { go, useSessions, useSettings } from '../ui/hooks'
 import { Icon } from '../ui/icons'
 import { NumberPad } from '../ui/NumberPad'
 import { Sheet } from '../ui/Sheet'
@@ -22,6 +25,8 @@ const FIELDS: Record<Key, { title: string; unit: string; goal?: string; target?:
 }
 
 export function DailyLog() {
+  const settings = useSettings()
+  const sessions = useSessions()
   const today = dayKey(useNow(30_000))
   const [date, setDate] = useState(today)
   // App restée ouverte après minuit : on passe au nouveau jour au lieu d'écrire sur la veille.
@@ -34,7 +39,12 @@ export function DailyLog() {
   }, [today])
   const [edit, setEdit] = useState<Key | null>(null)
   const all = useLiveQuery(() => db.daily.toArray())
-  if (!all) return null
+  const [adding, setAdding] = useState(false)
+  const food = useLiveQuery(() => db.foodLog.where({ date }).sortBy('at'), [date])
+  if (!all || !settings || !sessions || !food) return null
+
+  const eaten = totals(food)
+  const done = sessions.filter((s) => s.status === 'terminée' && dayKey(s.startedAt) === date)
 
   const day = all.find((d) => d.date === date)
   const avg = movingAverage(all.filter((d) => d.date <= date)).at(-1)
@@ -43,21 +53,29 @@ export function DailyLog() {
 
   return (
     <>
-      <Header title="Quotidien" right={<button className="btn w-12 px-0 text-ink-2" aria-label="Réglages" onClick={() => go('/reglages')}><Icon name="settings" /></button>} />
+      <Header title="Journal" right={<button className="btn w-12 px-0 text-ink-2" aria-label="Réglages" onClick={() => go('/reglages')}><Icon name="settings" /></button>} />
       <div className="mb-2 flex items-center">
         <button className="btn w-12 px-0" aria-label="Jour précédent" onClick={() => setDate(addDays(date, -1))}><Icon name="back" /></button>
         <p className="flex-1 text-center font-bold first-letter:uppercase">{label}</p>
         <button className="btn w-12 px-0" aria-label="Jour suivant" disabled={date >= today} onClick={() => setDate(addDays(date, 1))}><Icon name="next" /></button>
       </div>
+      <DaySummary kcal={eaten.kcal} target={settings.kcalTarget} onAdd={() => setAdding(true)} stats={[
+        { label: 'Protéines', value: `${num(eaten.protein + (day?.protein ?? 0))} g`, note: 'sur 140 g' },
+        { label: 'Pas', value: num(day?.steps ?? 0), note: 'sur 8 000' },
+        { label: 'Séance', value: done.length ? done.map((s) => s.type).join(' + ') : '–', note: done.length ? 'terminée' : 'aucune' },
+      ]} />
+      <FoodList items={food} />
       <div className="grid gap-2">
         {(Object.keys(FIELDS) as Key[]).map((k) => {
           const f = FIELDS[k]
-          const v = day?.[k] ?? null
+          const own = day?.[k] ?? null
+          // Protéines : ce qui vient des aliments s'ajoute à ce qui est saisi ici.
+          const v = k === 'protein' && food.length > 0 ? eaten.protein + (own ?? 0) : own
           return (
             <section key={k} className="card py-3">
               <button className="flex min-h-14 w-full items-center gap-3 text-left" onClick={() => setEdit(k)} aria-label={`${f.title} : ${v === null ? 'à saisir' : `${num(v)} ${f.unit}`}`}>
                 <span className="flex-1"><span className="block font-semibold">{f.title}</span>
-                  <span className="digits block text-sm text-ink-2">{k === 'weight' ? (avg ? `moyenne 7 jours : ${num(avg.avg, 1)} kg` : 'moyenne sur 7 jours dès la première pesée') : f.goal}</span></span>
+                  <span className="digits block text-sm text-ink-2">{k === 'weight' ? (avg ? `moyenne 7 jours : ${num(avg.avg, 1)} kg` : 'moyenne sur 7 jours dès la première pesée') : k === 'protein' && food.length > 0 ? `${num(eaten.protein)} g des aliments, ${num(own ?? 0)} g ajoutés ici` : f.goal}</span></span>
                 {v === null
                   ? <span className="flex size-12 items-center justify-center rounded-xl bg-soft"><Icon name="plus" /></span>
                   : <span className="digits"><b className="wide text-3xl">{num(v)}</b> <span className="text-ink-2">{f.unit}</span></span>}
@@ -69,15 +87,17 @@ export function DailyLog() {
               )}
               {f.quick.length > 0 && (
                 <div className="mt-3 flex gap-2">
-                  {f.quick.map((q) => <button key={q} className="btn flex-1 bg-bg px-2" onClick={() => setDaily(date, { [k]: Math.min(f.max, (v ?? 0) + q) })}>+{num(q)}{k === 'protein' ? ' g' : ''}</button>)}
+                  {f.quick.map((q) => <button key={q} className="btn flex-1 bg-bg px-2" onClick={() => setDaily(date, { [k]: Math.min(f.max, (own ?? 0) + q) })}>+{num(q)}{k === 'protein' ? ' g' : ''}</button>)}
                 </div>
               )}
             </section>
           )
         })}
       </div>
+      {adding && <AddFood date={date} onClose={() => setAdding(false)} />}
       {edit && (
         <Sheet title={FIELDS[edit].title} onClose={() => setEdit(null)}>
+          {edit === 'protein' && food.length > 0 && <p className="mb-3 text-ink-2">Seulement ce que tu n'as pas noté comme aliment. Les {num(eaten.protein)} g de tes aliments sont déjà comptés.</p>}
           <NumberPad key={`${date}-${edit}`} value={day?.[edit] ?? null} {...FIELDS[edit]} fallback={edit === 'weight' ? lastWeight : FIELDS[edit].fallback}
             onChange={(v) => { void setDaily(date, { [edit]: v }) }} onDone={() => setEdit(null)} />
         </Sheet>

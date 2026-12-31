@@ -2,17 +2,21 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { Icon } from './icons'
 
 /** Feuille modale en bas d'écran, à portée du pouce. */
-export function Sheet({ title, onClose, children }: { title: ReactNode; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, onClose, children, tall }: { tall?: boolean; title: ReactNode; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current!
     if (!d.open) d.showModal()
     const { overflow } = document.body.style
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = overflow }
+    // Le clavier de l'iPhone recouvre le bas de l'écran : on laisse de quoi faire défiler jusqu'au bout.
+    const vv = window.visualViewport
+    const keyboard = () => d.style.setProperty('--kb', `${Math.max(0, innerHeight - vv!.height - vv!.offsetTop)}px`)
+    vv?.addEventListener('resize', keyboard)
+    return () => { document.body.style.overflow = overflow; vv?.removeEventListener('resize', keyboard) }
   }, [])
   return (
-    <dialog ref={ref} className="sheet" aria-label={typeof title === 'string' ? title : undefined}
+    <dialog ref={ref} className={`sheet ${tall ? 'tall' : ''}`} aria-label={typeof title === 'string' ? title : undefined}
       onCancel={(e) => { e.preventDefault(); onClose() }}
       onClick={(e) => { if (e.target === ref.current) onClose() }}>
       <div className="mb-3 flex items-center justify-between gap-2">

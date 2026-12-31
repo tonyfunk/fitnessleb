@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { db } from '../db/db'
-import { fromDayKey, kg, num, shortDate } from '../domain/format'
+import { kcalTrend } from '../domain/foods'
+import { dayKey, fromDayKey, kg, num, shortDate } from '../domain/format'
 import { TEMPLATES } from '../domain/program'
 import { movingAverage, progressOf, regularity } from '../domain/stats'
 import { Header } from '../ui/bits'
@@ -14,9 +15,10 @@ export function Progress() {
   const sessions = useSessions()
   const exercises = useExercises()
   const daily = useLiveQuery(() => db.daily.toArray())
+  const foodLog = useLiveQuery(() => db.foodLog.toArray())
   const [picked, setPicked] = useState<string | null>(null)
   const [choosing, setChoosing] = useState(false)
-  if (!sessions || !exercises?.size || !daily) return null
+  if (!sessions || !exercises?.size || !daily || !foodLog) return null
 
   const finished = sessions.filter((s) => s.status === 'terminée')
   const program = [...TEMPLATES.A, ...TEMPLATES.B].map((t) => t.exerciseId)
@@ -26,6 +28,7 @@ export function Progress() {
   const ex = exercises.get(id)!
   const points = progressOf(id, sessions)
   const weights = movingAverage(daily).slice(-90)
+  const kcals = kcalTrend(foodLog, dayKey(Date.now())).slice(-90)
   const weeks = regularity(sessions, Date.now()).map((w) => ({ ...w, label: shortDate(fromDayKey(w.monday).getTime()) }))
   const month = weeks.slice(-4).reduce((t, w) => t + w.count, 0)
 
@@ -49,12 +52,25 @@ export function Progress() {
       <section className="card mt-2">
         <h2 className="mb-2 font-bold">Poids du corps</h2>
         {weights.length === 0
-          ? <p className="py-8 text-center text-ink-2">Note ton poids dans Quotidien pour voir la tendance.</p>
+          ? <p className="py-8 text-center text-ink-2">Note ton poids dans Journal pour voir la tendance.</p>
           : <>
             <p className="mb-2"><span className="wide text-3xl">{num(weights.at(-1)!.avg, 1)}</span> <span className="text-ink-2">kg en moyenne sur 7 jours{weights.length > 1 && `, ${signed(weights.at(-1)!.avg - weights[0].avg)} depuis le ${shortDate(fromDayKey(weights[0].date).getTime())}`}</span></p>
             <LineChart unit="kg" label="Poids du corps et moyenne sur 7 jours" dates={weights.map((w) => fromDayKey(w.date).getTime())} series={[
               { name: 'moyenne 7 j', color: 'accent', mark: 'line', values: weights.map((w) => w.avg) },
               { name: 'pesée', color: 'ink', mark: 'dots', values: weights.map((w) => w.weight) },
+            ]} />
+          </>}
+      </section>
+
+      <section className="card mt-2">
+        <h2 className="mb-2 font-bold">Calories</h2>
+        {kcals.length === 0
+          ? <p className="py-8 text-center text-ink-2">La courbe apparaîtra dès demain si tu notes ce que tu manges dans Journal.</p>
+          : <>
+            <p className="mb-2"><span className="wide text-3xl">{num(Math.round(kcals.at(-1)!.avg))}</span> <span className="text-ink-2">kcal en moyenne sur 7 jours, jours notés seulement</span></p>
+            <LineChart unit="kcal" digits={0} label="Calories par jour et moyenne sur 7 jours" dates={kcals.map((k) => fromDayKey(k.date).getTime())} series={[
+              { name: 'moyenne 7 j', color: 'accent', mark: 'line', values: kcals.map((k) => k.avg) },
+              { name: 'jour', color: 'ink', mark: 'dots', values: kcals.map((k) => k.kcal) },
             ]} />
           </>}
       </section>

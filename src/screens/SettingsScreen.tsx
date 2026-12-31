@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { resetAll, updateSettings } from '../db/actions'
-import { exportCsv, exportJson, restoreBackup } from '../db/backup'
+import { exportCsv, exportFoodCsv, exportJson, restoreBackup } from '../db/backup'
 import { db } from '../db/db'
 import { parseBackup, type Backup } from '../domain/backup'
-import { clock, kg, longDate } from '../domain/format'
+import { clock, kg, longDate, num } from '../domain/format'
 import { TEMPLATES } from '../domain/program'
 import type { Exercise, Settings } from '../domain/types'
 import { Header } from '../ui/bits'
@@ -22,6 +22,7 @@ export function SettingsScreen() {
   const [all, setAll] = useState(false)
   const [incoming, setIncoming] = useState<Backup | null>(null)
   const [message, setMessage] = useState('')
+  const [target, setTarget] = useState(false)
   const [reset, setReset] = useState<0 | 1 | 2>(0)
   useEffect(() => { void askPersistence().then(setPersisted) }, [])
   if (!settings || !exercises?.size) return null
@@ -47,11 +48,16 @@ export function SettingsScreen() {
           <div className="grid gap-2">
             <button className="btn-main" onClick={async () => { if (await exportJson()) setMessage('Sauvegarde exportée.') }}>Exporter tout (JSON)</button>
             <button className="btn-soft" onClick={() => exportCsv()}>Exporter les séances (CSV)</button>
+            <button className="btn-soft" onClick={() => exportFoodCsv()}>Exporter l'alimentation (CSV)</button>
             <label className="btn-line cursor-pointer focus-within:outline-3 focus-within:outline-accent">Importer une sauvegarde
               <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => { void read(e.target.files?.[0]); e.target.value = '' }} />
             </label>
           </div>
           <p role="status" className="mt-2 text-sm font-semibold empty:hidden">{message}</p>
+        </Section>
+
+        <Section title="Alimentation">
+          <button className="btn-line min-h-14 w-full justify-between" onClick={() => setTarget(true)}>Objectif par jour<b className="digits">{settings.kcalTarget ? `${num(settings.kcalTarget)} kcal` : 'aucun'}</b></button>
         </Section>
 
         <Section title="Repos et paliers de charge">
@@ -89,14 +95,25 @@ export function SettingsScreen() {
             <a className="font-semibold text-ink underline" href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.
             Recolorés et recadrés, muscles ajoutés en rouge.
           </p>
+          <p className="mt-2 text-sm text-ink-2">
+            Aliments : <a className="font-semibold text-ink underline" href="https://doi.org/10.5281/zenodo.17550133" target="_blank" rel="noreferrer">table Ciqual 2025</a>, Anses, licence{' '}
+            <a className="font-semibold text-ink underline" href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noreferrer">CC BY 4.0</a>. Valeurs arrondies, certains noms raccourcis, portions usuelles ajoutées par l'app.
+          </p>
         </Section>
 
         <Section title="Réinitialisation">
-          <p className="mb-3 text-sm text-ink-2">Efface les séances, le quotidien et les réglages de ce téléphone.</p>
+          <p className="mb-3 text-sm text-ink-2">Efface les séances, le journal et les réglages de ce téléphone.</p>
           <button className="btn-line w-full" onClick={() => setReset(1)}>Tout effacer…</button>
         </Section>
       </div>
 
+      {target && (
+        <Sheet title="Objectif par jour" onClose={() => setTarget(false)}>
+          <p className="mb-3 text-ink-2">Laisse vide pour ne pas afficher d'objectif.</p>
+          <NumberPad value={settings.kcalTarget} unit="kcal" step={50} decimal={false} max={9999} fallback={2500} onDone={() => setTarget(false)}
+            onChange={(v) => { void updateSettings({ kcalTarget: v || null }) }} />
+        </Sheet>
+      )}
       {ex && <ExerciseSettings key={ex.id} ex={ex} onClose={() => setEditing(null)} />}
       {incoming && (
         <Confirm title="Remplacer tes données ?" action="Remplacer par la sauvegarde"

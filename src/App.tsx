@@ -33,7 +33,7 @@ const TABS: { path: string; label: string; icon: IconName }[] = [
   { path: '', label: "Aujourd'hui", icon: 'today' },
   { path: 'progres', label: 'Progrès', icon: 'chart' },
   { path: 'historique', label: 'Historique', icon: 'calendar' },
-  { path: 'quotidien', label: 'Quotidien', icon: 'heart' },
+  { path: 'journal', label: 'Journal', icon: 'journal' },
 ]
 
 function Main({ page }: { page: string }) {
@@ -41,7 +41,7 @@ function Main({ page }: { page: string }) {
     <>
       <main className={`${page ? 'pt-[env(safe-area-inset-top)]' : ''} pb-[calc(88px+env(safe-area-inset-bottom))]`}>
         <UpdateBar />
-        {page === 'progres' ? <Progress /> : page === 'historique' ? <History /> : page === 'quotidien' ? <DailyLog /> : <Today />}
+        {page === 'progres' ? <Progress /> : page === 'historique' ? <History /> : page === 'journal' ? <DailyLog /> : <Today />}
       </main>
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]" aria-label="Écrans">
         <div className="mx-auto grid max-w-lg grid-cols-4">

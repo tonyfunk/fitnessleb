@@ -4,6 +4,8 @@ Web app personnelle de suivi de musculation : programme de 12 semaines, 100 % ho
 
 Les séances A et B alternent. Sur l'accueil, glisser le bandeau permet d'en choisir une autre, dont C, une express d'environ 30 min hors alternance. Toute séance terminée compte dans les 36.
 
+L'onglet Journal réunit alimentation, protéines, pas, séance du jour, poids et sommeil. La liste d'aliments est embarquée, et on peut en créer d'après une étiquette.
+
 ## Lancer en local
 
 Node 22 ou plus récent.
@@ -58,6 +60,8 @@ Réglages, « Exporter tout (JSON) ». Sur iPhone, choisis « Enregistrer dans F
 Les croquis de `public/croquis/` sont de Bryl Lim ([Workout Guide](https://www.npmjs.com/package/@bryllim/workout-guide)), en partie d'après [Everkinetic](https://github.com/everkinetic/data), sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr). Ils ont été recolorés et recadrés, et les muscles sollicités ajoutés en rouge. Ces versions modifiées gardent la même licence.
 
 Les polices [Anybody](https://fontsource.org/fonts/anybody) et [Archivo](https://fontsource.org/fonts/archivo) sont sous licence SIL Open Font License.
+
+Les valeurs nutritionnelles (`src/data/ciqual.json`) viennent de la [table Ciqual 2025](https://doi.org/10.5281/zenodo.17550133) de l'Anses, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Modifications : valeurs arrondies, 143 aliments sans kcal retirés, certains noms raccourcis et portions usuelles ajoutées.
 
 ## Organisation du code
 
